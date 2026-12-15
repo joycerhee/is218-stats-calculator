@@ -7,3 +7,12 @@
 - **What happened:** It printed "built fine" first. The ZeroDivisionError only happened when I called get_result(). Building the object just stores the numbers and the function; the math runs later.
 - **What changed:** Instead of one class per operation, there is now one Calculation that stores the function to use (like Operations.add) in self.operation. Operations.add without parentheses is the function itself; Operations.add(2, 3) actually runs it. History now saves (calculation, result) pairs so it can show the result later without redoing the math.
 - **What my tests prove:** test_construction_does_not_call_math uses a spy function that records each call. The list is empty right after construction and has one call, (2.0, 3.0), after get_result(), so the math only runs when asked. It also shows the text "2" and "3" were converted to floats.
+
+
+## Part 2: Factory
+
+- **Already knew:** My OOP calculator's CLI had a dictionary that mapped command names to the Add and Subtract classes.
+- **Predicted:** CalculationFactory.create("divide", 1, 0) would not fail, because the factory only builds the calculation.
+- **What happened:** It returned a Calculation object, not a number. The ZeroDivisionError only happened later when get_result() was called.
+- **What changed:** Choosing the operation and building the Calculation now happen in one place, CalculationFactory.create(). The dictionary stores functions without parentheses, so nothing runs yet. Names are cleaned with strip() and lower(), so " ADD " works. Only the dictionary lookup is inside try, so an unknown name becomes "Unknown operation" and a real math error isn't mislabeled.
+- **What my tests prove:** test_factory_never_executes shows creating divide by zero succeeds and only get_result() raises, so the factory never runs the math. test_factory_reports_unknown_name shows a bad name gives a clear ValueError.
