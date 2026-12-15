@@ -34,3 +34,12 @@
 - **What happened:** history showed add, power, and sum only. The failed divide printed "Error: float division by zero" and the calculator kept running.
 - **What changed:** CalculatorSession now runs a calculation and only records it after get_result() succeeds, so an error skips the add() line. Each action (calculate, history, clear, help) is a Command with execute() that returns text; the abstract Command class forces every command to have execute(). The CLI prepares a command, calls execute(), and prints the text. The CLI is the invoker, the session is the receiver, and the factory still only builds calculations.
 - **What my tests prove:** test_failure_is_not_recorded shows a divide-by-zero command raises and leaves history empty. test_recovers_after_invalid_input sends three bad inputs and then add 2 3 still prints Result: 5.0000. test_contract_is_abstract shows a command without execute() can't be created.
+
+
+## Part 5: Statistics and CSV
+
+- **Already knew:** sum already took any number of values with *values, and the factory already handled named options like exponent.
+- **Predicted:** stddev 10 20 30 40 50 typed and csv stddev values.csv would give the same answer, because both go through the same factory and calculation.
+- **What happened:** Both printed Result: 15.8114. stddev 2 4 6 gave 2.0 (sample, ddof=1) and 1.6330 with ddof=0 (population). A missing file printed an Error and the calculator kept going.
+- **What changed:** statistics.py uses a pandas Series for mean and standard deviation. Values are validated with numeric_values first so missing values are rejected instead of silently skipped. Mean needs at least 1 value and stddev needs at least 2; these are the app's rules, not pandas'. inputs.py only reads the CSV's value column into a list; the CLI passes that list into the same factory as typed numbers, so CSV is an input source, not a different operation.
+- **What my tests prove:** test_sources_share_calculation_policy shows CSV and typed numbers give the same mean and stddev. test_missing_observation_is_rejected shows an empty cell raises an error instead of being dropped. test_recovers_from_csv_failures shows three bad files each print Error and add 1 2 still works after.

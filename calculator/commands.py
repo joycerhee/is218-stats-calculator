@@ -2,8 +2,7 @@
 from abc import ABC, abstractmethod
 
 
-HELP = "Commands: add/subtract/multiply/divide A B; square/sqrt VALUE; power VALUE exponent=N; sum VALUES; history; clear; help; exit"
-
+HELP = "Commands: add/subtract/multiply/divide A B; square/sqrt VALUE; power VALUE exponent=N; sum/mean/stddev VALUES (stddev ddof=0/1); csv mean/stddev PATH; history; clear; help; exit"
 
 class Command(ABC):
     @abstractmethod
