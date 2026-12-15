@@ -43,3 +43,12 @@
 - **What happened:** Both printed Result: 15.8114. stddev 2 4 6 gave 2.0 (sample, ddof=1) and 1.6330 with ddof=0 (population). A missing file printed an Error and the calculator kept going.
 - **What changed:** statistics.py uses a pandas Series for mean and standard deviation. Values are validated with numeric_values first so missing values are rejected instead of silently skipped. Mean needs at least 1 value and stddev needs at least 2; these are the app's rules, not pandas'. inputs.py only reads the CSV's value column into a list; the CLI passes that list into the same factory as typed numbers, so CSV is an input source, not a different operation.
 - **What my tests prove:** test_sources_share_calculation_policy shows CSV and typed numbers give the same mean and stddev. test_missing_observation_is_rejected shows an empty cell raises an error instead of being dropped. test_recovers_from_csv_failures shows three bad files each print Error and add 1 2 still works after.
+
+
+## Part 6: Processing a sequence
+
+- **Already knew:** session.calculate only records a calculation in history if get_result succeeds.
+- **Predicted:** add 2 3, divide 1 0, square 3 would give results [5.0, 9.0], one error, and 2 history entries.
+- **What happened:** It printed ([5.0, 9.0], ['float division by zero']) and history had 2 entries. square 3 still ran after the divide failed.
+- **What changed:** sequence.py loops over prepared Calculation objects with a try/except around each item, not around the whole loop, so one failure doesn't stop later items. else only appends real results. It reuses session.calculate, so the success-only history rule stays in one place instead of being copied into each caller.
+- **What my tests prove:** one test shows a later item still succeeds after an earlier failure, and only the 2 successes are in history. The other shows an empty list returns ([], []) and changes nothing.
