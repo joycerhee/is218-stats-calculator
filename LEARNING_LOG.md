@@ -25,3 +25,12 @@
 - **What happened:** It raised TypeError: "takes 1 positional argument but 2 were given." power(3, exponent=4) returned 81.0, and power(3) used the default exponent of 2 and returned 9.0.
 - **What changed:** Calculation now stores a values tuple instead of a and b, so it works for one value (square, sqrt, power), two (add), or many (sum). In a definition, *values gathers positional arguments into a tuple and **options gathers named settings into a dict. In a call, * and ** unpack them again, so get_result() calls operation(*self.values, **self.options). The factory checks operand counts and allowed options before building, and still never runs the math. The old a/b tests were replaced because the interface changed on purpose, but they still check the same things.
 - **What my tests prove:** test_construction_defers_execution_and_snapshots_inputs clears the original list after building and still gets 5, so the calculation keeps its own copy. test_reject_invalid_argument_contract shows wrong counts and unsupported options like add with exponent are rejected.
+
+
+## Part 4: Commands
+
+- **Already knew:** My OOP calculator had an abstract Calculation that required get_result(), and its CLI did each action directly in the loop.
+- **Predicted:** After divide 1 0 failed, history would only show the three successful requests.
+- **What happened:** history showed add, power, and sum only. The failed divide printed "Error: float division by zero" and the calculator kept running.
+- **What changed:** CalculatorSession now runs a calculation and only records it after get_result() succeeds, so an error skips the add() line. Each action (calculate, history, clear, help) is a Command with execute() that returns text; the abstract Command class forces every command to have execute(). The CLI prepares a command, calls execute(), and prints the text. The CLI is the invoker, the session is the receiver, and the factory still only builds calculations.
+- **What my tests prove:** test_failure_is_not_recorded shows a divide-by-zero command raises and leaves history empty. test_recovers_after_invalid_input sends three bad inputs and then add 2 3 still prints Result: 5.0000. test_contract_is_abstract shows a command without execute() can't be created.
