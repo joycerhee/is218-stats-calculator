@@ -2,6 +2,8 @@
 
 IS 218 worked example: my OOP calculator extended over six parts with static operations, callable composition, a Simple Factory, Commands, pandas statistics, a CSV input source, sequence processing, and one independent adaptation (`count`).
 
+Prerequisite: my completed OOP calculator is at https://github.com/joycerhee/is218-calculator-patterns. Part 1 here refactors that design (operation subclasses → static operations stored as callables in one Calculation class).
+
 ## Setup
 
 Requires Python 3.11+ (developed on 3.13).
