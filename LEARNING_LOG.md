@@ -16,3 +16,12 @@
 - **What happened:** It returned a Calculation object, not a number. The ZeroDivisionError only happened later when get_result() was called.
 - **What changed:** Choosing the operation and building the Calculation now happen in one place, CalculationFactory.create(). The dictionary stores functions without parentheses, so nothing runs yet. Names are cleaned with strip() and lower(), so " ADD " works. Only the dictionary lookup is inside try, so an unknown name becomes "Unknown operation" and a real math error isn't mislabeled.
 - **What my tests prove:** test_factory_never_executes shows creating divide by zero succeeds and only get_result() raises, so the factory never runs the math. test_factory_reports_unknown_name shows a bad name gives a clear ValueError.
+
+
+## Part 3: Flexible inputs
+
+- **Already knew:** Part 1's Calculation only took exactly two numbers (a and b).
+- **Predicted:** Operations.power(3, 4) would fail because exponent has to be named.
+- **What happened:** It raised TypeError: "takes 1 positional argument but 2 were given." power(3, exponent=4) returned 81.0, and power(3) used the default exponent of 2 and returned 9.0.
+- **What changed:** Calculation now stores a values tuple instead of a and b, so it works for one value (square, sqrt, power), two (add), or many (sum). In a definition, *values gathers positional arguments into a tuple and **options gathers named settings into a dict. In a call, * and ** unpack them again, so get_result() calls operation(*self.values, **self.options). The factory checks operand counts and allowed options before building, and still never runs the math. The old a/b tests were replaced because the interface changed on purpose, but they still check the same things.
+- **What my tests prove:** test_construction_defers_execution_and_snapshots_inputs clears the original list after building and still gets 5, so the calculation keeps its own copy. test_reject_invalid_argument_contract shows wrong counts and unsupported options like add with exponent are rejected.
