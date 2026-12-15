@@ -52,3 +52,13 @@
 - **What happened:** It printed ([5.0, 9.0], ['float division by zero']) and history had 2 entries. square 3 still ran after the divide failed.
 - **What changed:** sequence.py loops over prepared Calculation objects with a try/except around each item, not around the whole loop, so one failure doesn't stop later items. else only appends real results. It reuses session.calculate, so the success-only history rule stays in one place instead of being copied into each caller.
 - **What my tests prove:** one test shows a later item still succeeds after an earlier failure, and only the 2 successes are in history. The other shows an empty list returns ([], []) and changes nothing.
+
+## Independent adaptation: count command
+
+- **Requirement:** add a count action that reports how many successful calculations are saved in this session.
+- **Predicted:** after add 2 3 and divide 1 0, count would say 1, because failed calculations never enter history. After clear it would say 0.
+- **What happened:** count printed Saved calculations: 1, then Saved calculations: 0 after clear. count 5 printed Error: count does not accept values.
+- **Design decisions:** count is an application action, so it is a new Command (CountCommand), not an Operation or a factory entry. It reads len(session.get_history()) instead of keeping its own counter, so the successful-only rule stays in the session and clear resets the count automatically. Adding it to the CLI's actions dictionary reused the existing "does not accept values" check.
+- **Components affected:** commands.py (CountCommand and the HELP text), cli.py (import and actions dictionary), test_commands.py, test_cli.py. Operations, Calculation, the factory, History, and the session did not change.
+- **What my tests prove:** test_count_reports_only_saved_successes_and_resets_on_clear shows a failure is not counted and clear resets the count. The 'count 1' case in test_reject_invalid_syntax shows count rejects extra values.
+- **Limitation:** the count only covers this session and doesn't track failures; it is not saved after exit.

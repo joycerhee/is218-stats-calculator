@@ -2,7 +2,7 @@
 from abc import ABC, abstractmethod
 
 
-HELP = "Commands: add/subtract/multiply/divide A B; square/sqrt VALUE; power VALUE exponent=N; sum/mean/stddev VALUES (stddev ddof=0/1); csv mean/stddev PATH; history; clear; help; exit"
+HELP = "Commands: add/subtract/multiply/divide A B; square/sqrt VALUE; power VALUE exponent=N; sum/mean/stddev VALUES (stddev ddof=0/1); csv mean/stddev PATH; history; count; clear; help; exit"
 
 class Command(ABC):
     @abstractmethod
@@ -32,6 +32,14 @@ class HistoryCommand(Command):
             request = " ".join(part for part in (calculation.operation.__name__, values, options) if part)
             lines.append(f"{request} = {result:.4f}")
         return "\n".join(lines) or "History is empty."
+
+
+class CountCommand(Command):
+    def __init__(self, session):
+        self.session = session
+
+    def execute(self) -> str:
+        return f"Saved calculations: {len(self.session.get_history())}"
 
 
 class ClearHistoryCommand(Command):

@@ -24,7 +24,7 @@ def test_recovers_after_invalid_input(monkeypatch, capsys):
     assert 'Result: 5.0000' in output
 
 
-@pytest.mark.parametrize('text', ['', 'history 1', 'clear 1', 'help 1', 'csv', 'csv add values.csv'])
+@pytest.mark.parametrize('text', ['', 'history 1', 'clear 1', 'help 1', 'count 1', 'csv', 'csv add values.csv'])
 
 def test_reject_invalid_syntax(text):
     with pytest.raises(ValueError):
